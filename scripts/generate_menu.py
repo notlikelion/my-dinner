@@ -44,7 +44,7 @@ def run_model(model: str, payload: dict) -> dict:
 
 
 def extract_json(text: str) -> dict:
-    cleaned = re.sub(r"^\s*```(?:json)?|\`\`\`\s*$", "", text.strip(), flags=re.MULTILINE)
+    cleaned = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
     if not match:
         raise ValueError(f"Could not parse menu JSON from model response: {text[:500]}")
