@@ -43,7 +43,6 @@ jobs:
       - name: Create or update today's issue
         env:
           GH_TOKEN: ${{ github.token }}
-          MENU_DATE: ${{ steps.menu.outputs.date }}
         run: |
           DATE="$(TZ=Asia/Seoul date +%F)"
           TITLE="$(cat menu-title.txt)"
