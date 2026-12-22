@@ -1,0 +1,56 @@
+name: Today's Menu
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *" # 11:30 KST
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-menu
+  cancel-in-progress: false
+
+jobs:
+  recommend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+
+      - name: Generate today's menu and image
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/generate_menu.py
+
+      - name: Commit generated image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/menus/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add daily menu image $(date -u +%F)"
+            git push
+          fi
+
+      - name: Create or update today's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENU_DATE: ${{ steps.menu.outputs.date }}
+        run: |
+          DATE="$(TZ=Asia/Seoul date +%F)"
+          TITLE="$(cat menu-title.txt)"
+          EXISTING="$(gh issue list --state all --search "$DATE in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --title "$TITLE" --body-file menu-body.md
+            echo "Updated issue #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --body-file menu-body.md
+          fi
