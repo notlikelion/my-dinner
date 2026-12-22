@@ -14,7 +14,7 @@ Cloudflare Workers AI로 오늘의 메뉴와 음식 이미지를 생성하고 Gi
 
 ## Cloudflare Workers AI
 
-- 텍스트: `@cf/meta/llama-3.1-8b-instruct`
+- 텍스트: `@cf/meta/llama-3.1-8b-instruct-fp8-fast`
 - 이미지: `@cf/black-forest-labs/flux-1-schnell`
 - API: `POST /accounts/{account_id}/ai/run/{model_name}`
 
