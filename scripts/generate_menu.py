@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 ACCOUNT_ID = os.environ["CF_ACCOUNT_ID"]
 API_KEY = os.environ["CF_API_KEY"]
 API_BASE = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run"
-TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
 IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 ROOT = Path(__file__).resolve().parents[1]
 
